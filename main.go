@@ -28,8 +28,7 @@ func main() {
 		if _, err := fmt.Scanln(&inp); err == io.EOF {
 			return
 		}
-		inp = strings.ToLower(inp)
-		switch inp {
+		switch strings.ToLower(inp) {
 		case "y":
 			fmt.Println(v)
 		case "q":
