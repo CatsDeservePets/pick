@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"runtime"
 	"strings"
 )
 
@@ -31,7 +32,7 @@ func run(args []string) error {
 		return nil
 	}
 
-	f, err := os.Open("/dev/tty")
+	f, err := openTTY()
 	if err != nil {
 		return err
 	}
@@ -52,4 +53,11 @@ func run(args []string) error {
 		}
 	}
 	return nil
+}
+
+func openTTY() (*os.File, error) {
+	if runtime.GOOS == "windows" {
+		return os.Open("CONIN$")
+	}
+	return os.Open("/dev/tty")
 }
