@@ -1,9 +1,10 @@
 package main
 
 import (
+	"bufio"
 	"flag"
 	"fmt"
-	"io"
+	"log"
 	"os"
 	"strings"
 )
@@ -15,24 +16,40 @@ func usage() {
 }
 
 func main() {
+	log.SetFlags(0)
+	log.SetPrefix("pick: ")
 	flag.Usage = usage
 	flag.Parse()
 
-	if flag.NArg() == 0 {
-		return
+	if err := run(flag.Args()); err != nil {
+		log.Fatal(err)
 	}
+}
+
+func run(args []string) error {
+	if len(args) == 0 {
+		return nil
+	}
+
+	f, err := os.Open("/dev/tty")
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	tty := bufio.NewScanner(f)
+
 	// TODO: read stdin if the first argument is -
-	for _, v := range flag.Args() {
-		var inp string
+	for _, v := range args {
 		fmt.Fprintf(os.Stderr, "%s? ", v)
-		if _, err := fmt.Scanln(&inp); err == io.EOF {
-			return
+		if !tty.Scan() {
+			return tty.Err()
 		}
-		switch strings.ToLower(inp) {
+		switch strings.ToLower(tty.Text()) {
 		case "y":
 			fmt.Println(v)
 		case "q":
-			return
+			return nil
 		}
 	}
+	return nil
 }
