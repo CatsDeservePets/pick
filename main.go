@@ -7,7 +7,6 @@ import (
 	"log"
 	"os"
 	"runtime"
-	"strings"
 )
 
 func usage() {
@@ -45,10 +44,10 @@ func run(args []string) error {
 		if !tty.Scan() {
 			return tty.Err()
 		}
-		switch strings.ToLower(tty.Text()) {
-		case "y":
+		switch tty.Text() {
+		case "y", "Y":
 			fmt.Println(v)
-		case "q":
+		case "q", "Q":
 			return nil
 		}
 	}
